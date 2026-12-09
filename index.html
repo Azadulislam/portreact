@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>DevFolio — Full-Stack Developer Portfolio &amp; Journal</title>
+    <meta
+      name="description"
+      content="Portfolio and engineering journal of a full-stack developer: selected projects, technical writing, and a way to get in touch."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#fbfaf8" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="DevFolio — Full-Stack Developer Portfolio &amp; Journal" />
+    <meta
+      property="og:description"
+      content="Selected projects, technical writing, and a way to get in touch."
+    />
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      /*
+       * Stamp the theme before the first paint so the initial render already has
+       * the right `data-theme`. ThemeContext takes over once React mounts. This
+       * mirrors `utils/storage.js` (key `devfolio.theme`, JSON-encoded value) and
+       * falls back to the OS preference when nothing is stored yet.
+       */
+      (function () {
+        try {
+          var raw = window.localStorage.getItem("devfolio.theme");
+          var stored = raw ? JSON.parse(raw) : null;
+          var theme =
+            stored ||
+            (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+          document.documentElement.setAttribute("data-theme", theme);
+        } catch (error) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

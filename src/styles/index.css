@@ -1,0 +1,502 @@
+/* =============================================================================
+   DevFolio — the single stylesheet entry point (imported once from src/main.jsx).
+
+   Design direction: **Minimal Editorial.**
+   A warm paper/ink neutral scale, one terracotta accent, a two-family type
+   scale (Fraunces for display, Inter for everything else), an 8px spacing
+   scale and square-ish radii.
+
+   Everything in this file is one of:
+     1. a design token inside the Tailwind `@theme` block — these generate the
+        utility classes every component is built from;
+     2. a base-layer element default (body, headings, links, focus ring);
+     3. a custom `@utility` for the few patterns utilities cannot express
+        (`.prose` child rules, the screen-reader helpers).
+
+   Components carry their own styling as Tailwind utilities in JSX. No component
+   may define a raw colour, a raw pixel spacing or a raw font size.
+
+   Theme switching: `ThemeContext` writes `data-theme="light|dark"` onto <html>;
+   the `prefers-color-scheme` block is the pre-hydration fallback so the first
+   paint respects the OS preference with no flash.
+   ============================================================================= */
+
+@import "tailwindcss";
+
+/* Dark mode is driven by `data-theme`, not by the OS query alone. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* ── Semantic tokens ─────────────────────────────────────────────────────────
+   These are the values that change between themes. The Tailwind theme block
+   below maps them onto utility names, so `bg-surface` and friends re-resolve
+   automatically when the theme flips. */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --df-canvas: #fbfaf8;
+  --df-surface: #ffffff;
+  --df-surface-sunken: #f4f2ee;
+  --df-surface-inverse: #14120f;
+
+  /* Text */
+  --df-ink: #14120f;
+  --df-ink-secondary: #5f5a52;
+  --df-ink-muted: #857f75;
+  --df-ink-inverse: #fbfaf8;
+  --df-on-accent: #fffaf6;
+
+  /* Lines */
+  --df-line: #e6e2da;
+  --df-line-strong: #d3cec3;
+
+  /* Accent */
+  --df-accent: #b4532a;
+  --df-accent-hover: #98431f;
+  --df-accent-active: #7b3517;
+  --df-accent-soft: #fdf3ee;
+  --df-accent-soft-line: #f9e2d7;
+
+  /* Status */
+  --df-success: #2f7d5b;
+  --df-success-soft: #e3f1ea;
+  --df-warning: #8a5a00;
+  --df-warning-soft: #faf0d9;
+  --df-danger: #b3261e;
+  --df-danger-soft: #fbe6e4;
+  --df-info: #2b5d8c;
+  --df-info-soft: #e4eef7;
+
+  --df-focus: #b4532a;
+  --df-overlay: rgb(20 18 15 / 55%);
+
+  /* Elevation */
+  --df-shadow-xs: 0 1px 2px rgb(20 18 15 / 6%);
+  --df-shadow-sm: 0 2px 6px rgb(20 18 15 / 7%), 0 1px 2px rgb(20 18 15 / 5%);
+  --df-shadow-md: 0 8px 20px rgb(20 18 15 / 9%), 0 2px 6px rgb(20 18 15 / 5%);
+  --df-shadow-lg: 0 20px 44px rgb(20 18 15 / 14%), 0 6px 14px rgb(20 18 15 / 7%);
+
+  /* Motion */
+  --df-duration-fast: 150ms;
+  --df-duration-base: 200ms;
+  --df-duration-slow: 250ms;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  --df-canvas: #100f0e;
+  --df-surface: #1a1917;
+  --df-surface-sunken: #232120;
+  --df-surface-inverse: #fbfaf8;
+
+  --df-ink: #f2efe9;
+  --df-ink-secondary: #b9b2a7;
+  --df-ink-muted: #8d867a;
+  --df-ink-inverse: #14120f;
+  --df-on-accent: #1a0f08;
+
+  --df-line: #302d29;
+  --df-line-strong: #454039;
+
+  --df-accent: #e8825a;
+  --df-accent-hover: #f09772;
+  --df-accent-active: #f5ae8f;
+  --df-accent-soft: #2a1c14;
+  --df-accent-soft-line: #4a2d1d;
+
+  --df-success: #6bc79a;
+  --df-success-soft: #16291f;
+  --df-warning: #e5b25d;
+  --df-warning-soft: #2a2113;
+  --df-danger: #f2857d;
+  --df-danger-soft: #2c1715;
+  --df-info: #7fb3dd;
+  --df-info-soft: #14212c;
+
+  --df-focus: #e8825a;
+  --df-overlay: rgb(0 0 0 / 68%);
+
+  --df-shadow-xs: 0 1px 2px rgb(0 0 0 / 40%);
+  --df-shadow-sm: 0 2px 6px rgb(0 0 0 / 45%);
+  --df-shadow-md: 0 8px 20px rgb(0 0 0 / 50%);
+  --df-shadow-lg: 0 20px 44px rgb(0 0 0 / 60%);
+}
+
+/* Pre-hydration fallback: no `data-theme` yet → follow the OS. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]):not([data-theme="dark"]) {
+    color-scheme: dark;
+
+    --df-canvas: #100f0e;
+    --df-surface: #1a1917;
+    --df-surface-sunken: #232120;
+    --df-surface-inverse: #fbfaf8;
+
+    --df-ink: #f2efe9;
+    --df-ink-secondary: #b9b2a7;
+    --df-ink-muted: #8d867a;
+    --df-ink-inverse: #14120f;
+    --df-on-accent: #1a0f08;
+
+    --df-line: #302d29;
+    --df-line-strong: #454039;
+
+    --df-accent: #e8825a;
+    --df-accent-hover: #f09772;
+    --df-accent-active: #f5ae8f;
+    --df-accent-soft: #2a1c14;
+    --df-accent-soft-line: #4a2d1d;
+
+    --df-success: #6bc79a;
+    --df-success-soft: #16291f;
+    --df-warning: #e5b25d;
+    --df-warning-soft: #2a2113;
+    --df-danger: #f2857d;
+    --df-danger-soft: #2c1715;
+    --df-info: #7fb3dd;
+    --df-info-soft: #14212c;
+
+    --df-focus: #e8825a;
+    --df-overlay: rgb(0 0 0 / 68%);
+
+    --df-shadow-xs: 0 1px 2px rgb(0 0 0 / 40%);
+    --df-shadow-sm: 0 2px 6px rgb(0 0 0 / 45%);
+    --df-shadow-md: 0 8px 20px rgb(0 0 0 / 50%);
+    --df-shadow-lg: 0 20px 44px rgb(0 0 0 / 60%);
+  }
+}
+
+/* ── Tailwind theme ──────────────────────────────────────────────────────────
+   `inline` makes every utility resolve through the token above, so a theme
+   switch re-paints without regenerating any CSS.
+
+   Spacing note: `--spacing: 8px`, so `p-N` / `gap-N` mean N × 8px — the same
+   scale as the old `--space-N` tokens (p-1 = 8px … p-8 = 128px). */
+
+@theme inline {
+  /* Colours → bg-*, text-*, border-*, ring-*, fill-*, stroke-* */
+  --color-canvas: var(--df-canvas);
+  --color-surface: var(--df-surface);
+  --color-surface-sunken: var(--df-surface-sunken);
+  --color-inverse: var(--df-surface-inverse);
+
+  --color-ink: var(--df-ink);
+  --color-ink-secondary: var(--df-ink-secondary);
+  --color-ink-muted: var(--df-ink-muted);
+  --color-ink-inverse: var(--df-ink-inverse);
+  --color-on-accent: var(--df-on-accent);
+
+  --color-line: var(--df-line);
+  --color-line-strong: var(--df-line-strong);
+
+  --color-accent: var(--df-accent);
+  --color-accent-hover: var(--df-accent-hover);
+  --color-accent-active: var(--df-accent-active);
+  --color-accent-soft: var(--df-accent-soft);
+  --color-accent-soft-line: var(--df-accent-soft-line);
+
+  --color-success: var(--df-success);
+  --color-success-soft: var(--df-success-soft);
+  --color-warning: var(--df-warning);
+  --color-warning-soft: var(--df-warning-soft);
+  --color-danger: var(--df-danger);
+  --color-danger-soft: var(--df-danger-soft);
+  --color-info: var(--df-info);
+  --color-info-soft: var(--df-info-soft);
+
+  --color-overlay: var(--df-overlay);
+
+  /* Type */
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, "Times New Roman", serif;
+  --font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 3rem;
+  --text-5xl: 3.75rem;
+
+  --leading-tight: 1.12;
+  --leading-snug: 1.3;
+  --leading-normal: 1.5;
+  --leading-relaxed: 1.7;
+
+  --tracking-tight: -0.02em;
+  --tracking-normal: 0em;
+  --tracking-wide: 0.08em;
+
+  /* 8px spacing scale */
+  --spacing: 8px;
+
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-pill: 999px;
+
+  --shadow-xs: var(--df-shadow-xs);
+  --shadow-sm: var(--df-shadow-sm);
+  --shadow-md: var(--df-shadow-md);
+  --shadow-lg: var(--df-shadow-lg);
+
+  --container-narrow: 720px;
+  --container-default: 1120px;
+  --container-wide: 1280px;
+
+  /* The three content breakpoints the layout actually uses. */
+  --breakpoint-md: 45rem; /* 720px */
+  --breakpoint-lg: 56.25rem; /* 900px */
+  --breakpoint-xl: 64rem; /* 1024px */
+
+  --ease-standard: cubic-bezier(0.2, 0, 0.2, 1);
+
+  --animate-shimmer: devfolio-shimmer 1.4s ease-in-out infinite;
+  --animate-fade-in: devfolio-fade-in 200ms cubic-bezier(0.2, 0, 0.2, 1);
+  --animate-slide-in: devfolio-slide-in 200ms cubic-bezier(0.2, 0, 0.2, 1);
+
+  @keyframes devfolio-shimmer {
+    0% {
+      background-position: 100% 50%;
+    }
+    100% {
+      background-position: 0 50%;
+    }
+  }
+
+  @keyframes devfolio-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes devfolio-slide-in {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: none;
+    }
+  }
+}
+
+/* ── Base layer ────────────────────────────────────────────────────────────── */
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    min-height: 100dvh;
+    background-color: var(--df-canvas);
+    color: var(--df-ink);
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 400;
+    line-height: 1.7;
+    letter-spacing: 0;
+    /* Long unbroken strings (URLs, identifiers) must wrap rather than push the
+       page sideways — the app never scrolls horizontally. */
+    overflow-wrap: break-word;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    transition:
+      background-color var(--df-duration-base) var(--ease-standard),
+      color var(--df-duration-base) var(--ease-standard);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    color: var(--df-ink);
+    text-wrap: balance;
+  }
+
+  h1 {
+    font-size: clamp(2.25rem, 5vw, 3.75rem);
+  }
+
+  h2 {
+    font-size: clamp(1.75rem, 3.4vw, 2.25rem);
+  }
+
+  h3 {
+    font-size: 1.375rem;
+  }
+
+  h4 {
+    font-family: var(--font-body);
+    font-size: 1.125rem;
+    font-weight: 600;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  a {
+    color: var(--df-accent);
+    text-decoration-color: color-mix(in srgb, currentcolor 40%, transparent);
+    text-underline-offset: 0.2em;
+    transition: color var(--df-duration-fast) var(--ease-standard);
+  }
+
+  a:hover {
+    color: var(--df-accent-hover);
+  }
+
+  code,
+  kbd,
+  samp {
+    font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 0.9em;
+  }
+
+  hr {
+    height: 1px;
+    border: 0;
+    background-color: var(--df-line);
+  }
+
+  /* One focus treatment for the whole app. */
+  :focus-visible {
+    outline: 3px solid var(--df-focus);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+
+  ::selection {
+    background-color: var(--df-accent);
+    color: var(--df-on-accent);
+  }
+
+  ::placeholder {
+    color: var(--df-ink-muted);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --df-duration-fast: 1ms;
+      --df-duration-base: 1ms;
+      --df-duration-slow: 1ms;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ── Custom utilities ──────────────────────────────────────────────────────── */
+
+/* Editorial body copy for rendered markdown (blog reader, about page, message
+   bodies). A child-rule cascade is the one thing utility classes cannot express
+   without a wall of `[&>*]:` variants, so it lives here. */
+@utility prose {
+  max-width: 68ch;
+  color: var(--df-ink);
+
+  & > * + * {
+    margin-top: 1rem;
+  }
+
+  & h2,
+  & h3 {
+    margin-top: 3rem;
+  }
+
+  & ul,
+  & ol {
+    padding-left: 1.5rem;
+  }
+
+  & li + li {
+    margin-top: 0.5rem;
+  }
+
+  & img {
+    border: 1px solid var(--df-line);
+    border-radius: var(--radius-sm);
+  }
+
+  & pre {
+    overflow-x: auto;
+    padding: 1rem;
+    background-color: var(--df-surface-sunken);
+    border: 1px solid var(--df-line);
+    border-radius: var(--radius-sm);
+  }
+
+  & blockquote {
+    padding-left: 1rem;
+    border-left: 3px solid var(--df-accent);
+    color: var(--df-ink-secondary);
+    font-style: italic;
+  }
+
+  & table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  & th,
+  & td {
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--df-line);
+    text-align: left;
+  }
+}
+
+/* Screen-reader-only content that must stay in the accessibility tree. */
+@utility visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The first tab stop on every page. */
+@utility skip-link {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  z-index: 500;
+  padding: 8px 16px;
+  background-color: var(--df-surface-inverse);
+  color: var(--df-ink-inverse);
+  border-radius: 6px;
+  transform: translateY(-200%);
+
+  &:focus-visible {
+    transform: translateY(0);
+  }
+}
